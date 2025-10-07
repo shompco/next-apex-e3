@@ -20,12 +20,26 @@
 
 (defn nid "Mints a new nid." [] (subs (str (random-uuid)) 4 13))
 
+(e/declare !xtdb)
+(e/declare db) ; injected database ref; Electric defs are always dynamic
+#?(:clj (defonce !msgs (atom (list "hello"))))
+(e/declare msgs)
+#?(:clj (defonce !present (atom {:x 0 :y 0}))) ; session-id -> user
+(e/declare present)
+#?(:clj (defonce !eventses (atom []))) ; eventses are coll of event-type & timestamp and only accepts timestamps within :big-window: while interface displays :lil-window: worth of notifs
+(e/declare eventses)
 
 
 (e/defn NextApex []
+ (binding [msgs (e/server (reverse (e/watch !msgs)))
+           present (e/server (e/watch !present))
+           eventses (e/server (e/watch !eventses))]
   (e/client
     (let [s (e/server (e/System-time-ms))
           c (e/client (e/System-time-ms))]
       (dom/div (dom/text "NextApex server time: " s))
       (dom/div (dom/text "NextApex client time: " c))
-      (dom/div (dom/text "skew: " (- s c))))))
+      (dom/div (dom/text "skew: " (- s c)))
+      (dom/div (dom/text "msgs: " msgs))
+      (dom/div (dom/text "present: " present))
+      (dom/div (dom/text "eventses: " eventses))))))
