@@ -22,9 +22,9 @@
 
 (e/declare !xtdb)
 (e/declare db) ; injected database ref; Electric defs are always dynamic
-#?(:clj (defonce !msgs (atom (list "hello"))))
+#?(:clj (def !msgs (atom (list {:username "john" :msg "hello"}))))
 (e/declare msgs)
-#?(:clj (defonce !present (atom {:x 0 :y 0}))) ; session-id -> user
+#?(:clj (defonce !present (atom {}))) ; session-id -> user
 (e/declare present)
 #?(:clj (defonce !eventses (atom []))) ; eventses are coll of event-type & timestamp and only accepts timestamps within :big-window: while interface displays :lil-window: worth of notifs
 (e/declare eventses)
@@ -42,4 +42,11 @@
       (dom/div (dom/text "skew: " (- s c)))
       (dom/div (dom/text "msgs: " msgs))
       (dom/div (dom/text "present: " present))
-      (dom/div (dom/text "eventses: " eventses))))))
+      (dom/div (dom/text "eventses: " eventses))
+      (dom/ul (dom/props {:class "fc w croom"})
+        (e/server
+          (e/for [{:keys [username msg]} msgs]
+            (e/client
+              (dom/li (dom/props {:class "fing"})
+                (dom/strong (dom/text username ": "))
+             (dom/text " " msg))))))))))
