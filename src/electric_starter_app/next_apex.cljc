@@ -30,6 +30,13 @@
 (e/declare eventses)
 
 
+(e/defn DemoInput []
+  (let [s (dom/input ; dom elements return their final child value
+            (dom/props {:class "foo" :maxlength 100})
+            (dom/On "input" #(-> % .-target .-value) ""))]
+    (dom/code (dom/text (pr-str s)))))
+
+
 (e/defn NextApex []
  (binding [msgs (e/server (reverse (e/watch !msgs)))
            present (e/server (e/watch !present))
@@ -43,6 +50,7 @@
       (dom/div (dom/text "msgs: " msgs))
       (dom/div (dom/text "present: " present))
       (dom/div (dom/text "eventses: " eventses))
+      (DemoInput)
       (dom/ul (dom/props {:class "fc w croom"})
         (e/server
           (e/for [{:keys [username msg]} msgs]
